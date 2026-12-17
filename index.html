@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1E3A8A">
+  <title>Fokusku STT Cipasung</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    body { margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0F172A; color:#F8FAFC; font-family:sans-serif; gap:16px; }
+    button { padding:14px 24px; border:none; border-radius:12px; background:#2563EB; color:#fff; font-weight:700; font-size:15px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h3>Fokusku STT Cipasung</h3>
+  <button id="btnInstall" style="display:none;">Instal Aplikasi Fokusku</button>
+  <p id="statusText" style="font-size:13px; color:#94A3B8;">Memuat aplikasi...</p>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    const targetUrl = "https://fokusku-sttcipasung.freehosting.dev/manajemen_waktu/login.php";
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (isStandalone) {
+      window.location.replace(targetUrl);
+    } else {
+      let promptEvent = null;
+      const btn = document.getElementById('btnInstall');
+      const status = document.getElementById('statusText');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        promptEvent = e;
+        btn.style.display = 'block';
+        status.textContent = 'Ketuk tombol di atas untuk menginstal ke HP.';
+      });
+
+      btn.addEventListener('click', async () => {
+        if (!promptEvent) return;
+        promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
+        if (outcome === 'accepted') window.location.replace(targetUrl);
+      });
+
+      setTimeout(() => {
+        if (!promptEvent) window.location.replace(targetUrl);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
